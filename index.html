@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThumpsApp · Global PvP Arena</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    :root {
+      --bg:#050508; --bg2:#0c0b12; --bg3:#12101a; --bg4:#1a1726;
+      --surface:rgba(255,255,255,0.04); --surface2:rgba(255,255,255,0.07);
+      --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+      --text:#f0eeff; --text2:#9b94c2; --text3:#5e5880;
+      --purple:#8b5cf6; --purple2:#a78bfa; --pink:#ec4899;
+      --cyan:#06b6d4; --gold:#f59e0b; --green:#10b981; --red:#ef4444;
+      --r-sm:12px; --r-md:18px; --r-lg:28px; --r-xl:40px; --r-full:9999px;
+    }
+    body.light {
+      --bg:#f7f5ff; --bg2:#eeeaf8; --bg3:#e6e0f5; --bg4:#ddd5f0;
+      --surface:rgba(0,0,0,0.04); --surface2:rgba(0,0,0,0.07);
+      --border:rgba(0,0,0,0.08); --border2:rgba(0,0,0,0.14);
+      --text:#1a1630; --text2:#5c5480; --text3:#9b94c2;
+    }
+    html { scroll-behavior:smooth; }
+    body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; transition:background .4s,color .3s; }
+    ::-webkit-scrollbar{width:4px} ::-webkit-scrollbar-track{background:transparent} ::-webkit-scrollbar-thumb{background:var(--purple);border-radius:99px}
+
+    /* ══ HEADER ══ */
+    .header {
+      position:sticky; top:0; z-index:200;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 1.4rem; height:56px;
+      background:rgba(5,5,8,0.92); backdrop-filter:blur(24px);
+      border-bottom:1px solid var(--border);
+    }
+    body.light .header { background:rgba(247,245,255,0.92); }
+    .logo {
+      font-family:'Syne',sans-serif; font-weight:800; font-size:1.3rem; letter-spacing:-.5px;
+      background:linear-gradient(135deg,#a78bfa 0%,#ec4899 50%,#06b6d4 100%);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      display:flex; align-items:center; gap:8px; white-space:nowrap;
+    }
+    .logo-icon { width:30px; height:30px; background:linear-gradient(135deg,#8b5cf6,#ec4899); border-radius:8px; display:grid; place-items:center; font-size:.85rem; color:white; box-shadow:0 0 14px rgba(139,92,246,.6); flex-shrink:0; }
+    .search-wrap { flex:0 1 300px; position:relative; }
+    .search-wrap input { width:100%; background:var(--surface2); border:1px solid var(--border); border-radius:var(--r-full); padding:.42rem 1rem .42rem 2.1rem; color:var(--text); font-family:'DM Sans',sans-serif; font-size:.85rem; outline:none; transition:.2s; }
+    .search-wrap input:focus { border-color:var(--purple); box-shadow:0 0 0 3px rgba(139,92,246,.15); }
+    .search-wrap input::placeholder { color:var(--text3); }
+    .search-wrap .si { position:absolute; left:.7rem; top:50%; transform:translateY(-50%); color:var(--text3); font-size:.75rem; }
+    .nav-right { display:flex; align-items:center; gap:4px; }
+    .nav-btn { display:flex; align-items:center; gap:5px; padding:.36rem .72rem; border-radius:var(--r-full); font-family:'DM Sans',sans-serif; font-size:.83rem; font-weight:500; color:var(--text2); cursor:pointer; border:1px solid transparent; background:transparent; transition:.18s; text-decoration:none; }
+    .nav-btn:hover { background:var(--surface2); color:var(--text); }
+    .nav-btn.cur { background:var(--surface2); color:var(--text); }
+    .nav-btn i { font-size:.92rem; }
+    .nb-label { display:none; }
+    @media(min-width:1100px) { .nb-label { display:inline; } }
+    .nav-arena { background:linear-gradient(135deg,#7c3aed,#db2777)!important; color:white!important; border:none!important; box-shadow:0 0 18px rgba(139,92,246,.4); animation:arenaPulse 3s ease infinite; }
+    @keyframes arenaPulse { 0%,100%{box-shadow:0 0 18px rgba(139,92,246,.4)} 50%{box-shadow:0 0 28px rgba(236,72,153,.5),0 0 44px rgba(139,92,246,.3)} }
+    .nav-create { background:var(--purple)!important; color:white!important; border:none!important; }
+    .nav-create:hover { background:var(--purple2)!important; }
+    .xp-chip { display:flex; align-items:center; gap:4px; background:rgba(245,158,11,.1); border:1px solid rgba(245,158,11,.3); border-radius:var(--r-full); padding:.26rem .72rem; font-family:'JetBrains Mono',monospace; font-size:.76rem; font-weight:600; color:var(--gold); }
+    .avatar-btn { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,#8b5cf6,#ec4899); cursor:pointer; border:2px solid rgba(139,92,246,.4); display:grid; place-items:center; font-size:.7rem; color:white; font-weight:700; transition:.2s; position:relative; }
+    .avatar-btn:hover { border-color:var(--purple2); box-shadow:0 0 12px rgba(139,92,246,.5); }
+    .av-online { position:absolute; bottom:0; right:0; width:7px; height:7px; background:var(--green); border-radius:50%; border:2px solid var(--bg); }
+    .theme-btn { width:32px; height:32px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); cursor:pointer; display:grid; place-items:center; color:var(--text2); font-size:.85rem; transition:.18s; }
+    .theme-btn:hover { color:var(--text); }
+
+    /* ══ LAYOUT ══ */
+    .layout { display:grid; grid-template-columns:240px 1fr 280px; max-width:1400px; margin:0 auto; }
+
+    /* ══ LEFT SIDEBAR ══ */
+    .sidebar-left { position:sticky; top:56px; height:calc(100vh - 56px); overflow:hidden; border-right:1px solid var(--border); display:flex; flex-direction:column; background:var(--bg2); }
+    .sidebar-label { padding:.85rem 1.1rem .4rem; font-family:'Syne',sans-serif; font-size:.65rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--text3); }
+    .game-lobby { flex:1; overflow-y:scroll; padding:.35rem .72rem .9rem; display:flex; flex-direction:column; gap:6px; scrollbar-width:none; }
+    .game-lobby::-webkit-scrollbar { display:none; }
+    .g-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); padding:.6rem; cursor:pointer; transition:.2s; display:flex; align-items:center; gap:8px; }
+    .g-card:hover { background:var(--surface2); border-color:var(--purple); transform:translateX(3px); }
+    .g-card.active-game { border-color:var(--purple); background:rgba(139,92,246,.1); }
+    .g-icon { width:34px; height:34px; border-radius:8px; display:grid; place-items:center; font-size:.95rem; flex-shrink:0; }
+    .g-info { flex:1; min-width:0; }
+    .g-name { font-family:'Syne',sans-serif; font-weight:700; font-size:.78rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .g-meta { font-size:.65rem; color:var(--text3); margin-top:2px; display:flex; gap:4px; align-items:center; }
+    .g-bet { font-family:'JetBrains Mono',monospace; font-size:.65rem; color:var(--green); font-weight:600; }
+    .g-searchers { font-size:.62rem; color:var(--text3); }
+    .g-badge { font-size:.56rem; font-weight:700; padding:2px 5px; border-radius:var(--r-full); }
+    .g-badge.vip { background:rgba(16,185,129,.12); color:var(--green); border:1px solid rgba(16,185,129,.25); }
+    .g-badge.vvip { background:rgba(139,92,246,.12); color:var(--purple2); border:1px solid rgba(139,92,246,.25); }
+    .g-badge.vvvip { background:rgba(239,68,68,.12); color:var(--red); border:1px solid rgba(239,68,68,.25); }
+    .g-badge.free { background:rgba(6,182,212,.1); color:var(--cyan); border:1px solid rgba(6,182,212,.22); }
+    .g-dur { font-family:'JetBrains Mono',monospace; font-size:.6rem; color:var(--text3); font-weight:500; }
+
+    /* ── Lobby section headers ── */
+    .lobby-section-hdr {
+      display:flex; align-items:center; gap:5px;
+      padding:.55rem .45rem .3rem;
+      font-family:'Syne',sans-serif; font-size:.59rem; font-weight:800;
+      letter-spacing:.8px; text-transform:uppercase;
+      border-top:1px solid var(--border); margin-top:3px;
+      position:sticky; top:0; background:var(--bg2); z-index:2;
+    }
+    .lobby-section-hdr:first-child { margin-top:0; border-top:none; }
+    .lsh-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; animation:sectionBlink 1.5s infinite; }
+    @keyframes sectionBlink { 0%,100%{opacity:1} 50%{opacity:.38} }
+    .lsh-count { margin-left:auto; background:var(--surface2); border:1px solid var(--border); border-radius:99px; padding:1px 6px; font-size:.54rem; color:var(--text3); font-weight:600; }
+
+    /* ══ CENTER ══ */
+    .center-col { min-height:calc(100vh - 56px); border-right:1px solid var(--border); }
+
+    /* stories */
+    .stories-bar { padding:.85rem 1.1rem; border-bottom:1px solid var(--border); display:flex; gap:10px; overflow-x:auto; scrollbar-width:none; }
+    .stories-bar::-webkit-scrollbar { display:none; }
+    .story-item { display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; flex-shrink:0; }
+    .story-ring { width:50px; height:50px; border-radius:50%; padding:2px; background:linear-gradient(135deg,#8b5cf6,#ec4899,#06b6d4); transition:.2s; }
+    .story-ring:hover { transform:scale(1.08); }
+    .story-ring.seen { background:var(--bg4); }
+    .story-avatar { width:100%; height:100%; border-radius:50%; background:var(--bg3); border:2px solid var(--bg); display:grid; place-items:center; font-size:.95rem; }
+    .story-name { font-size:.6rem; color:var(--text2); max-width:54px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .story-add .story-ring { background:var(--surface2); border:1.5px dashed var(--border2); }
+    .story-add .story-avatar { background:transparent; color:var(--text3); font-size:1.15rem; }
+
+    /* compose */
+    .compose-box { padding:.85rem 1.1rem; border-bottom:1px solid var(--border); display:flex; gap:9px; align-items:flex-start; }
+    .compose-av { width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,#8b5cf6,#ec4899); flex-shrink:0; display:grid; place-items:center; font-size:.8rem; color:white; font-weight:700; }
+    .compose-right { flex:1; }
+    .compose-trigger { width:100%; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-full); padding:.48rem 1rem; color:var(--text3); cursor:pointer; font-family:'DM Sans',sans-serif; font-size:.86rem; text-align:left; transition:.18s; }
+    .compose-trigger:hover { border-color:var(--purple); background:var(--surface2); }
+    .compose-actions { display:flex; gap:7px; margin-top:6px; flex-wrap:wrap; }
+    .compose-act { display:flex; align-items:center; gap:4px; padding:.26rem .68rem; border-radius:var(--r-full); background:var(--surface); border:1px solid var(--border); font-size:.73rem; color:var(--text2); cursor:pointer; transition:.15s; }
+    .compose-act:hover { border-color:var(--purple); color:var(--purple2); }
+    .new-banner { display:none; margin:.5rem 1.1rem; padding:.52rem 1rem; background:linear-gradient(135deg,rgba(139,92,246,.12),rgba(236,72,153,.08)); border:1px solid rgba(139,92,246,.3); border-radius:var(--r-full); font-size:.83rem; font-weight:600; color:var(--purple2); cursor:pointer; text-align:center; animation:nbPulse 2s ease infinite; }
+    @keyframes nbPulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+
+    /* post */
+    .post { padding:.9rem 1.1rem; border-bottom:1px solid var(--border); transition:background .15s; }
+    .post:hover { background:rgba(255,255,255,.02); }
+    .post-header { display:flex; gap:9px; align-items:flex-start; margin-bottom:7px; }
+    .post-av { width:39px; height:39px; border-radius:50%; flex-shrink:0; display:grid; place-items:center; font-weight:700; font-size:.82rem; color:white; }
+    .post-av-wrap { position:relative; }
+    .post-av-live { position:absolute; bottom:-2px; left:50%; transform:translateX(-50%); background:var(--red); color:white; font-size:.46rem; font-weight:800; padding:1px 4px; border-radius:99px; white-space:nowrap; border:1.5px solid var(--bg); }
+    .post-meta { flex:1; min-width:0; }
+    .post-name-row { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+    .post-username { font-family:'Syne',sans-serif; font-weight:700; font-size:.86rem; }
+    .post-handle { color:var(--text3); font-size:.72rem; }
+    .post-time { color:var(--text3); font-size:.72rem; margin-left:auto; }
+    .post-verified { color:var(--cyan); font-size:.7rem; }
+    .p-badge { font-size:.55rem; font-weight:700; padding:2px 5px; border-radius:var(--r-full); }
+    .p-badge.vip { background:rgba(16,185,129,.1); color:var(--green); }
+    .p-badge.vvip { background:rgba(139,92,246,.1); color:var(--purple2); }
+    .p-badge.vvvip { background:rgba(239,68,68,.1); color:var(--red); }
+    .post-country { font-size:.68rem; color:var(--text3); }
+    .post-body { font-size:.88rem; line-height:1.6; color:var(--text); margin-bottom:8px; padding-left:48px; }
+    .post-body .hashtag { color:var(--purple2); font-weight:500; }
+    .post-body .mention { color:var(--cyan); }
+    .post-media-wrap { padding-left:48px; margin-bottom:8px; }
+    .post-media { background:var(--bg3); border-radius:var(--r-lg); min-height:170px; max-height:270px; display:flex; align-items:center; justify-content:center; overflow:hidden; border:1px solid var(--border); color:var(--text3); font-size:2.5rem; position:relative; }
+    .media-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.32) 0%,transparent 55%); }
+    .media-label { position:absolute; bottom:8px; left:11px; font-size:.7rem; color:white; font-weight:600; display:flex; align-items:center; gap:4px; }
+    .post-actions { padding-left:48px; display:flex; align-items:center; }
+    .act-btn { display:flex; align-items:center; gap:4px; padding:.36rem .58rem; border-radius:var(--r-sm); color:var(--text3); cursor:pointer; font-size:.73rem; font-weight:500; transition:.15s; border:none; background:none; }
+    .act-btn i { font-size:.92rem; }
+    .act-btn:hover.like { color:var(--pink); background:rgba(236,72,153,.08); }
+    .act-btn:hover.comment { color:var(--cyan); background:rgba(6,182,212,.08); }
+    .act-btn:hover.repost { color:var(--green); background:rgba(16,185,129,.08); }
+    .act-btn:hover.bookmark { color:var(--gold); background:rgba(245,158,11,.08); }
+    .act-btn:hover.share { color:var(--purple2); background:rgba(139,92,246,.08); }
+    .act-btn.liked { color:var(--pink); }
+    .act-sep { width:1px; height:17px; background:var(--border); margin:0 2px; }
+
+    /* ══ RIGHT SIDEBAR ══ */
+    .sidebar-right { position:sticky; top:56px; height:calc(100vh - 56px); overflow-y:auto; padding:.85rem; scrollbar-width:none; }
+    .sidebar-right::-webkit-scrollbar { display:none; }
+    .widget { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-lg); padding:.85rem; margin-bottom:.85rem; }
+    .widget-title { font-family:'Syne',sans-serif; font-weight:700; font-size:.83rem; margin-bottom:.65rem; display:flex; align-items:center; gap:5px; color:var(--text); }
+    .widget-title i { color:var(--purple2); }
+    .wallet-stat { display:flex; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); font-size:.78rem; }
+    .wallet-stat:last-child { border:none; }
+    .wallet-stat .label { color:var(--text2); }
+    .wallet-stat .val { font-family:'JetBrains Mono',monospace; font-weight:600; color:var(--green); }
+    .lb-row { display:flex; align-items:center; gap:7px; padding:5px 0; border-bottom:1px solid var(--border); font-size:.78rem; }
+    .lb-row:last-child { border:none; }
+    .lb-rank { font-family:'JetBrains Mono',monospace; font-size:.65rem; color:var(--text3); width:15px; }
+    .lb-av { width:25px; height:25px; border-radius:50%; display:grid; place-items:center; font-size:.6rem; font-weight:700; color:white; }
+    .lb-name { flex:1; font-weight:500; }
+    .lb-score { font-family:'JetBrains Mono',monospace; font-size:.7rem; color:var(--gold); }
+    .trend-item { padding:5px 0; border-bottom:1px solid var(--border); cursor:pointer; }
+    .trend-item:last-child { border:none; }
+    .trend-item:hover .trend-tag { color:var(--purple2); }
+    .trend-tag { font-family:'Syne',sans-serif; font-weight:700; font-size:.78rem; transition:.15s; }
+    .trend-count { font-size:.66rem; color:var(--text3); }
+    .follow-row { display:flex; align-items:center; gap:7px; padding:6px 0; border-bottom:1px solid var(--border); }
+    .follow-row:last-child { border:none; }
+    .follow-av { width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-size:.72rem; font-weight:700; color:white; flex-shrink:0; }
+    .follow-info { flex:1; min-width:0; }
+    .follow-name { font-weight:600; font-size:.78rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .follow-handle { font-size:.66rem; color:var(--text3); }
+    .follow-btn { padding:3px 11px; border-radius:var(--r-full); background:var(--text); color:var(--bg); font-size:.7rem; font-weight:700; cursor:pointer; border:none; transition:.15s; }
+    .follow-btn:hover { opacity:.85; }
+    .footer-links { display:flex; flex-wrap:wrap; gap:5px; }
+    .footer-links a { font-size:.66rem; color:var(--text3); text-decoration:none; }
+    .footer-links a:hover { color:var(--text2); }
+
+    /* ══ FLOATING WALLET ══ */
+    .floating-wallet { position:fixed; top:64px; right:14px; background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.28); border-radius:var(--r-full); padding:.35rem .88rem; font-family:'JetBrains Mono',monospace; font-size:.76rem; font-weight:700; color:var(--gold); z-index:99; display:flex; align-items:center; gap:5px; backdrop-filter:blur(8px); }
+
+    /* ══ MOBILE NAV ══ */
+    .bottom-nav { display:none; position:fixed; bottom:0; left:0; right:0; background:rgba(5,5,8,.95); backdrop-filter:blur(20px); border-top:1px solid var(--border); padding:.5rem 1rem 1rem; justify-content:space-around; z-index:200; }
+    .bottom-nav a { color:var(--text3); font-size:1.1rem; padding:.36rem; display:flex; flex-direction:column; align-items:center; gap:2px; text-decoration:none; }
+    .bottom-nav a.active { color:var(--purple2); }
+    .bottom-nav a span { font-size:.5rem; }
+
+    /* ══ CREATE OVERLAY ══ */
+    .create-overlay { display:none; position:fixed; inset:0; z-index:300; background:rgba(0,0,0,.7); backdrop-filter:blur(6px); align-items:flex-start; justify-content:center; padding-top:60px; }
+    .create-overlay.open { display:flex; }
+    .create-modal { background:var(--bg2); border:1px solid var(--border); border-radius:var(--r-xl); padding:1.4rem; width:100%; max-width:530px; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+    .create-modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.85rem; }
+    .create-modal-title { font-family:'Syne',sans-serif; font-weight:700; font-size:.92rem; }
+    .close-modal { width:28px; height:28px; border-radius:50%; border:none; background:var(--surface2); cursor:pointer; color:var(--text2); display:grid; place-items:center; }
+    .create-textarea { width:100%; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); padding:.72rem; color:var(--text); font-family:'DM Sans',sans-serif; font-size:.92rem; min-height:110px; resize:vertical; }
+    .create-textarea:focus { outline:none; border-color:var(--purple); }
+    .create-footer { display:flex; justify-content:space-between; align-items:center; margin-top:.7rem; flex-wrap:wrap; gap:7px; }
+    .create-tools { display:flex; gap:5px; }
+    .create-tool-btn { width:30px; height:30px; border-radius:50%; background:var(--surface2); border:none; cursor:pointer; color:var(--purple2); display:grid; place-items:center; transition:.15s; }
+    .create-tool-btn:hover { background:rgba(139,92,246,.15); }
+    .char-counter { font-family:'JetBrains Mono',monospace; font-size:.73rem; color:var(--text3); }
+    .char-counter.warn { color:var(--gold); }
+    .char-counter.over { color:var(--red); }
+    .post-submit-btn { background:var(--purple); border:none; border-radius:var(--r-full); padding:.46rem 1.25rem; font-family:'Syne',sans-serif; font-weight:700; color:white; cursor:pointer; font-size:.83rem; transition:.2s; }
+    .post-submit-btn:hover { background:var(--purple2); }
+    .post-submit-btn:disabled { opacity:.4; cursor:not-allowed; }
+
+    /* ══════════════ ARENA ══════════════ */
+    .arena-wrap { padding:.85rem .95rem; }
+
+    /* 1 — top bar */
+    .arena-topbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.6rem; margin-bottom:.85rem; }
+    .arena-game-title { font-family:'Syne',sans-serif; font-weight:800; font-size:1.28rem; background:linear-gradient(135deg,#a78bfa,#ec4899); -webkit-background-clip:text; background-clip:text; color:transparent; display:flex; align-items:center; gap:.45rem; }
+    .arena-game-title .badge-live { font-size:.58rem; padding:2px 7px; background:rgba(239,68,68,.14); border:1px solid rgba(239,68,68,.34); border-radius:99px; color:var(--red); font-family:'DM Sans',sans-serif; font-weight:700; animation:blink 1.2s infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .a-select { background:var(--bg3); border:1px solid var(--border); border-radius:var(--r-full); padding:.28rem .82rem; color:var(--text); font-family:'DM Sans',sans-serif; font-size:.78rem; }
+
+    /* 2 — info bar */
+    .arena-infobar { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; padding:.5rem .82rem; background:var(--surface); border-radius:var(--r-md); margin-bottom:.85rem; border:1px solid var(--border); font-size:.76rem; color:var(--text2); }
+    .ic { display:flex; align-items:center; gap:3px; }
+
+    /* 3 — bet row */
+    .bet-row { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center; padding:.85rem .95rem; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-xl); margin-bottom:.85rem; }
+    .bet-label { font-size:.78rem; color:var(--text2); }
+    .bet-input { background:var(--bg3); border:1px solid var(--border); border-radius:var(--r-full); padding:.42rem .88rem; color:var(--text); font-family:'JetBrains Mono',monospace; font-size:.85rem; width:128px; }
+    .bet-input:focus { outline:none; border-color:var(--purple); }
+    .wallet-chip { display:flex; align-items:center; gap:4px; background:var(--bg3); border:1px solid var(--border); border-radius:var(--r-full); padding:.4rem .88rem; font-family:'JetBrains Mono',monospace; font-size:.78rem; color:var(--gold); }
+    .pay-btn { background:linear-gradient(135deg,#8b5cf6,#ec4899); border:none; border-radius:var(--r-full); padding:.52rem 1.45rem; font-family:'Syne',sans-serif; font-weight:700; font-size:.85rem; color:white; cursor:pointer; box-shadow:0 0 16px rgba(139,92,246,.4); transition:.2s; display:flex; align-items:center; gap:5px; }
+    .pay-btn:hover { box-shadow:0 0 26px rgba(139,92,246,.6); transform:translateY(-1px); }
+    .pay-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+    .pay-btn.pulsing { animation:payPulse 1.4s infinite; }
+    @keyframes payPulse { 0%,100%{box-shadow:0 0 16px rgba(139,92,246,.4)} 50%{box-shadow:0 0 36px rgba(236,72,153,.6),0 0 52px rgba(139,92,246,.4)} }
+
+    /* 4 — status */
+    .status-box { text-align:center; padding:1rem; background:var(--surface); border-radius:var(--r-xl); font-size:.88rem; color:var(--text2); border:1px solid var(--border); margin-bottom:.85rem; min-height:52px; display:flex; align-items:center; justify-content:center; }
+
+    /* 5 — duel panel */
+    .duel-panel { display:grid; grid-template-columns:1fr 54px 1fr; gap:.65rem; align-items:center; margin-bottom:.85rem; }
+    .player-side { background:var(--surface); border-radius:var(--r-xl); padding:1rem; text-align:center; border:2px solid transparent; transition:.35s; }
+    .player-side.red { border-color:rgba(239,68,68,.4); box-shadow:0 0 22px rgba(239,68,68,.1); }
+    .player-side.blue { border-color:rgba(6,182,212,.4); box-shadow:0 0 22px rgba(6,182,212,.1); }
+    .player-side.red.active { box-shadow:0 0 28px rgba(239,68,68,.4); }
+    .player-side.blue.active { box-shadow:0 0 28px rgba(6,182,212,.4); }
+    .p-icon { font-size:2.4rem; margin-bottom:5px; }
+    .p-name { font-family:'Syne',sans-serif; font-weight:700; font-size:.85rem; margin-bottom:7px; }
+    .progress-track { background:var(--bg3); border-radius:99px; height:6px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:99px; width:0%; transition:width .3s; }
+    .player-side.red .progress-fill { background:linear-gradient(90deg,#ef4444,#f97316); }
+    .player-side.blue .progress-fill { background:linear-gradient(90deg,#06b6d4,#3b82f6); }
+    .turn-tag { display:inline-block; margin-top:5px; padding:2px 9px; border-radius:99px; font-size:.63rem; font-weight:700; background:rgba(245,158,11,.12); color:var(--gold); border:1px solid rgba(245,158,11,.28); min-height:18px; }
+    .vs-col { display:flex; align-items:center; justify-content:center; }
+    .vs-badge { font-family:'Syne',sans-serif; font-weight:800; font-size:1.4rem; background:linear-gradient(135deg,#ef4444,#06b6d4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+
+    /* 6 — countdown */
+    .countdown-area { text-align:center; padding:.6rem 0 .8rem; margin-bottom:.85rem; }
+    .countdown-big { font-family:'Syne',sans-serif; font-size:3.2rem; font-weight:800; color:var(--purple2); text-shadow:0 0 26px rgba(139,92,246,.5); line-height:1; }
+    .turn-info-txt { font-size:.8rem; color:var(--text3); margin-top:5px; }
+
+    /* 7 — result */
+    .result-card { background:var(--surface); border:1px solid rgba(245,158,11,.3); border-radius:var(--r-xl); padding:1rem; margin-bottom:.85rem; box-shadow:0 0 22px rgba(245,158,11,.1); }
+    .result-card h3 { font-family:'Syne',sans-serif; font-size:.95rem; margin-bottom:.38rem; color:var(--gold); }
+    .result-card p { font-size:.8rem; color:var(--text2); line-height:1.65; }
+    .result-card.loss { border-color:rgba(239,68,68,.3); box-shadow:0 0 18px rgba(239,68,68,.1); }
+    .result-card.loss h3 { color:var(--red); }
+
+    /* 8 — spectator bar */
+    .spectator-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem; padding:.7rem .88rem; background:var(--surface); border-radius:var(--r-xl); border:1px solid var(--border); margin-bottom:.85rem; }
+    .spec-info { display:flex; align-items:center; gap:4px; font-size:.78rem; color:var(--text2); }
+    .gift-send-btn { background:rgba(236,72,153,.14); border:1px solid rgba(236,72,153,.34); border-radius:var(--r-full); padding:.28rem .88rem; color:var(--pink); cursor:pointer; font-size:.76rem; font-weight:600; transition:.15s; }
+    .gift-send-btn:hover { background:rgba(236,72,153,.24); }
+    .gift-msgs { flex-basis:100%; font-size:.7rem; color:var(--gold); max-height:44px; overflow:hidden; line-height:1.5; }
+
+    /* 9 — live section */
+    .live-section { margin-bottom:.85rem; }
+    .live-section-title { font-family:'Syne',sans-serif; font-weight:700; font-size:.83rem; color:var(--cyan); margin-bottom:.55rem; display:flex; align-items:center; gap:6px; }
+    .live-dot { width:7px; height:7px; background:var(--red); border-radius:50%; animation:blink 1.2s infinite; flex-shrink:0; }
+    .live-scroll { display:flex; gap:.55rem; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+    .live-scroll::-webkit-scrollbar { display:none; }
+    .live-player-card { min-width:165px; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); padding:.65rem; flex-shrink:0; cursor:pointer; transition:.2s; }
+    .live-player-card:hover { border-color:var(--purple); box-shadow:0 0 12px rgba(139,92,246,.18); }
+    .live-tag { display:inline-flex; align-items:center; gap:3px; background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.28); border-radius:99px; padding:2px 6px; font-size:.6rem; font-weight:700; color:var(--red); margin-bottom:4px; animation:blink 1.2s infinite; }
+    .lp-players { font-size:.73rem; font-weight:600; color:var(--text); margin:2px 0; }
+    .lp-meta { font-size:.66rem; color:var(--text3); }
+    .lp-bet { color:var(--green); font-family:'JetBrains Mono',monospace; font-size:.68rem; font-weight:600; margin-top:2px; }
+
+    /* 10 — fairplay + ticker */
+    .fairplay-chip { display:inline-flex; align-items:center; gap:4px; padding:3px 10px; background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.22); border-radius:99px; font-size:.66rem; color:var(--green); margin-bottom:.55rem; }
+    .ticker-wrap { overflow:hidden; padding:.42rem 0; border-top:1px solid var(--border); }
+    .ticker-inner { display:inline-block; white-space:nowrap; animation:ticker 18s linear infinite; font-size:.7rem; color:var(--text3); }
+    @keyframes ticker { 0%{transform:translateX(100%)} 100%{transform:translateX(-100%)} }
+
+    /* ══ PROFILE ══ */
+    .profile-wrap { padding:.85rem .95rem; }
+    .profile-card { border:1px solid var(--border); border-radius:var(--r-xl); overflow:hidden; }
+    .profile-banner-img { height:145px; background:linear-gradient(135deg,#4c1d95,#831843,#164e63); position:relative; }
+    .edit-banner-btn { position:absolute; top:9px; right:9px; background:rgba(0,0,0,.5); border:none; border-radius:99px; padding:3px 9px; color:white; font-size:.7rem; cursor:pointer; backdrop-filter:blur(4px); }
+    .profile-av-wrap { position:relative; display:inline-block; margin-left:1.1rem; margin-top:-33px; }
+    .profile-av-big { width:66px; height:66px; border-radius:50%; background:linear-gradient(135deg,#8b5cf6,#ec4899); border:3px solid var(--bg2); display:grid; place-items:center; font-size:1.6rem; font-weight:800; color:white; }
+    .profile-online-dot { position:absolute; bottom:3px; right:3px; width:11px; height:11px; background:var(--green); border-radius:50%; border:2.5px solid var(--bg2); }
+    .profile-body { padding:.65rem 1.1rem 1.1rem; background:var(--bg2); }
+    .profile-name { font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem; display:flex; align-items:center; gap:6px; }
+    .profile-handle { color:var(--text3); font-size:.8rem; }
+    .profile-badges { display:flex; gap:5px; margin:5px 0; flex-wrap:wrap; }
+    .profile-actions { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+    .profile-act { padding:.36rem .88rem; border-radius:var(--r-full); border:1px solid var(--border); background:var(--surface); color:var(--text); font-size:.76rem; font-weight:600; cursor:pointer; transition:.15s; display:flex; align-items:center; gap:4px; }
+    .profile-act:hover { border-color:var(--purple); color:var(--purple2); }
+    .profile-act.primary { background:var(--text); color:var(--bg); border-color:transparent; }
+    .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border-radius:var(--r-md); overflow:hidden; margin:10px 0; }
+    .stat-cell { background:var(--surface); padding:.65rem; text-align:center; }
+    .stat-val { font-family:'Syne',sans-serif; font-weight:800; font-size:1.15rem; color:var(--text); }
+    .stat-lbl { font-size:.62rem; color:var(--text3); margin-top:2px; }
+    .profile-tabs { display:flex; border-bottom:1px solid var(--border); margin-top:9px; }
+    .p-tab { flex:1; text-align:center; padding:.52rem; font-size:.78rem; font-weight:600; color:var(--text3); cursor:pointer; border-bottom:2px solid transparent; transition:.15s; }
+    .p-tab.active { color:var(--text); border-bottom-color:var(--purple); }
+    .p-tab-content { display:none; padding:.85rem 0 0; }
+    .p-tab-content.active { display:block; }
+    .mh-table { width:100%; border-collapse:collapse; font-size:.78rem; }
+    .mh-table th { color:var(--text3); font-weight:600; padding:5px 7px; border-bottom:1px solid var(--border); text-align:left; }
+    .mh-table td { padding:6px 7px; border-bottom:1px solid rgba(255,255,255,.04); }
+    .w-badge { color:var(--green); font-weight:700; }
+    .l-badge { color:var(--red); font-weight:700; }
+
+    /* ══ GAMES HUB ══ */
+    .games-hub-wrap { padding:.85rem .95rem; }
+    .featured-band { background:linear-gradient(135deg,#1e1035,#2d1854,#1a103a); padding:1.7rem; text-align:center; position:relative; border-bottom:1px solid rgba(139,92,246,.2); border-radius:var(--r-xl) var(--r-xl) 0 0; }
+    .featured-band::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center top,rgba(139,92,246,.28) 0%,transparent 70%); }
+    .featured-band h2 { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; position:relative; }
+    .featured-band p { color:var(--text2); font-size:.83rem; position:relative; margin:5px 0 10px; }
+    .hub-controls { position:relative; z-index:1; display:flex; justify-content:center; gap:8px; align-items:center; }
+    .hub-arrow { width:32px; height:32px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); display:grid; place-items:center; cursor:pointer; transition:.15s; color:var(--text2); }
+    .hub-arrow:hover { border-color:var(--purple); color:var(--purple2); }
+    .hub-play-btn { background:linear-gradient(135deg,#8b5cf6,#ec4899); border:none; border-radius:var(--r-full); padding:.52rem 1.45rem; font-family:'Syne',sans-serif; font-weight:700; color:white; cursor:pointer; font-size:.85rem; }
+    .hub-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; padding:1rem; background:var(--bg2); border-radius:0 0 var(--r-xl) var(--r-xl); }
+    .hub-game-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-md); padding:.85rem; cursor:pointer; transition:.2s; text-align:center; }
+    .hub-game-card:hover { border-color:var(--purple); box-shadow:0 0 16px rgba(139,92,246,.2); transform:translateY(-2px); }
+    .hg-icon { font-size:1.7rem; margin-bottom:5px; }
+    .hg-name { font-family:'Syne',sans-serif; font-weight:700; font-size:.78rem; margin-bottom:3px; }
+    .hg-bet { font-family:'JetBrains Mono',monospace; font-size:.68rem; color:var(--green); }
+
+    /* ══ RESPONSIVE ══ */
+    @media(max-width:1100px) { .layout{grid-template-columns:56px 1fr 220px;} .g-info,.sidebar-label,.lobby-section-hdr{display:none;} .g-card{justify-content:center;padding:.52rem;} .g-icon{width:32px;height:32px;margin:0;} .g-bet,.g-badge,.g-searchers,.g-dur{display:none;} }
+    @media(max-width:800px) { .layout{grid-template-columns:1fr;} .sidebar-left,.sidebar-right{display:none;} .bottom-nav{display:flex;} .floating-wallet{display:none;} body{padding-bottom:72px;} }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header class="header">
+  <div class="logo">
+    <div class="logo-icon"><i class="fas fa-bolt"></i></div> ThumpsApp
+  </div>
+  <div class="search-wrap">
+    <i class="fas fa-search si"></i>
+    <input type="text" placeholder="Search players, games, posts…">
+  </div>
+  <div class="nav-right">
+    <a href="#" class="nav-btn" id="navHome"><i class="fas fa-house"></i><span class="nb-label">Home</span></a>
+    <a href="#" class="nav-btn nav-arena cur" id="navArena"><i class="fas fa-swords"></i><span class="nb-label">Arena</span></a>
+    <a href="#" class="nav-btn nav-create" id="navCreate"><i class="fas fa-plus"></i><span class="nb-label">Create</span></a>
+    <a href="#" class="nav-btn" id="navNotif"><i class="fas fa-bell"></i><span class="nb-label">Alerts</span></a>
+    <div class="xp-chip"><i class="fas fa-coins"></i> <span>12.4k</span> XP</div>
+    <div class="avatar-btn" id="navProfile">TM<div class="av-online"></div></div>
+    <button class="theme-btn" id="themeBtn"><i class="fas fa-moon"></i></button>
+  </div>
+</header>
+
+<div class="floating-wallet"><i class="fas fa-coins"></i> <span id="walletFloat">10,000</span></div>
+
+<!-- CREATE OVERLAY -->
+<div class="create-overlay" id="createOverlay">
+  <div class="create-modal">
+    <div class="create-modal-header">
+      <span class="create-modal-title">New Post</span>
+      <button class="close-modal" id="closeCreate"><i class="fas fa-times"></i></button>
+    </div>
+    <textarea class="create-textarea" id="postText" placeholder="What's happening in the arena?" maxlength="280"></textarea>
+    <div class="create-footer">
+      <div class="create-tools">
+        <button class="create-tool-btn"><i class="fas fa-image"></i></button>
+        <button class="create-tool-btn"><i class="fas fa-video"></i></button>
+        <button class="create-tool-btn"><i class="fas fa-gamepad"></i></button>
+        <button class="create-tool-btn"><i class="fas fa-face-smile"></i></button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="char-counter" id="charCount">0/280</span>
+        <button class="post-submit-btn" id="submitPost" disabled>Post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN LAYOUT ══ -->
+<div class="layout">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar-left">
+    <div class="sidebar-label">Game Lobby</div>
+    <div class="game-lobby" id="gameLobby"></div>
+  </aside>
+
+  <!-- CENTER COLUMN — starts in Arena view to match screenshot -->
+  <div class="center-col" id="centerCol"></div>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="sidebar-right">
+    <div class="widget">
+      <div class="widget-title"><i class="fas fa-wallet"></i> My Wallet</div>
+      <div class="wallet-stat"><span class="label">THUMP coins</span><span class="val" id="rWallet">10,000</span></div>
+      <div class="wallet-stat"><span class="label">Today's earnings</span><span class="val">+1,240</span></div>
+      <div class="wallet-stat"><span class="label">Win rate</span><span class="val" style="color:var(--cyan)">71%</span></div>
+    </div>
+    <div class="widget">
+      <div class="widget-title"><i class="fas fa-fire"></i> Trending</div>
+      <div class="trend-item"><div class="trend-tag">#AviatorChallenge</div><div class="trend-count">24.2k posts</div></div>
+      <div class="trend-item"><div class="trend-tag">#VVIPDuel</div><div class="trend-count">18.7k posts</div></div>
+      <div class="trend-item"><div class="trend-tag">#ThumpsWin</div><div class="trend-count">12.1k posts</div></div>
+      <div class="trend-item"><div class="trend-tag">#GlobalArena</div><div class="trend-count">9.8k posts</div></div>
+      <div class="trend-item"><div class="trend-tag">#BetKing</div><div class="trend-count">7.3k posts</div></div>
+    </div>
+    <div class="widget">
+      <div class="widget-title"><i class="fas fa-ranking-star"></i> Live Leaderboard</div>
+      <div class="lb-row"><span class="lb-rank">1</span><div class="lb-av" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">xX</div><span class="lb-name">xX_Legend_Xx</span><span class="lb-score">⚡34W</span></div>
+      <div class="lb-row"><span class="lb-rank">2</span><div class="lb-av" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">TM</div><span class="lb-name">ThumpMaster</span><span class="lb-score">⚡28W</span></div>
+      <div class="lb-row"><span class="lb-rank">3</span><div class="lb-av" style="background:linear-gradient(135deg,#06b6d4,#6366f1)">Ne</div><span class="lb-name">Ne0nGamer</span><span class="lb-score">⚡19W</span></div>
+      <div class="lb-row"><span class="lb-rank">4</span><div class="lb-av" style="background:linear-gradient(135deg,#10b981,#0891b2)">CK</div><span class="lb-name">CryptoKing</span><span class="lb-score">⚡16W</span></div>
+      <div class="lb-row"><span class="lb-rank">5</span><div class="lb-av" style="background:linear-gradient(135deg,#f97316,#ec4899)">SK</div><span class="lb-name">Slayer_KE</span><span class="lb-score">⚡14W</span></div>
+    </div>
+    <div class="widget">
+      <div class="widget-title"><i class="fas fa-user-plus"></i> Who to Follow</div>
+      <div class="follow-row"><div class="follow-av" style="background:linear-gradient(135deg,#8b5cf6,#06b6d4)">DG</div><div class="follow-info"><div class="follow-name">DragonFire</div><div class="follow-handle">@dragonfire · VIP</div></div><button class="follow-btn">Follow</button></div>
+      <div class="follow-row"><div class="follow-av" style="background:linear-gradient(135deg,#ec4899,#f97316)">KS</div><div class="follow-info"><div class="follow-name">KingSlayer</div><div class="follow-handle">@kslayer · VVIP</div></div><button class="follow-btn">Follow</button></div>
+      <div class="follow-row"><div class="follow-av" style="background:linear-gradient(135deg,#10b981,#8b5cf6)">SH</div><div class="follow-info"><div class="follow-name">ShadowHunter</div><div class="follow-handle">@shadow · VVVIP</div></div><button class="follow-btn">Follow</button></div>
+    </div>
+    <div class="widget" style="padding:.65rem;">
+      <div class="footer-links">
+        <a href="#">All 100 Games</a><a href="#">How PvP Works</a><a href="#">Fair Play</a>
+        <a href="#">Betting Rules</a><a href="#">VIP Guide</a><a href="#">Report Issue</a>
+        <a href="#">Privacy</a><a href="#">Terms</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<nav class="bottom-nav">
+  <a href="#" id="mNavHome"><i class="fas fa-house"></i><span>Home</span></a>
+  <a href="#" id="mNavArena" class="active"><i class="fas fa-swords"></i><span>Arena</span></a>
+  <a href="#" id="mNavCreate"><i class="fas fa-plus-circle"></i><span>Create</span></a>
+  <a href="#" id="mNavNotif"><i class="fas fa-bell"></i><span>Alerts</span></a>
+  <a href="#" id="mNavProfile"><i class="fas fa-user"></i><span>Profile</span></a>
+</nav>
+
+<script>
+(function(){
+'use strict';
+const $  = id => document.getElementById(id);
+const rnd = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const fmtN = n => n>=1000?(n/1000).toFixed(1)+'k':n;
+
+let wallet   = 10000;
+let view     = 'arena';
+let curGame  = null;
+let giftPool = 0;
+let specCnt  = 24;
+let liveInt  = null;
+let feedPage = 0;
+let featIdx  = 0;
+let sTimer   = null;
+let gTimer   = null;
+
+const centerEl = $('centerCol');
+
+const avColors = ['linear-gradient(135deg,#8b5cf6,#ec4899)','linear-gradient(135deg,#06b6d4,#6366f1)','linear-gradient(135deg,#f59e0b,#ef4444)','linear-gradient(135deg,#10b981,#0891b2)','linear-gradient(135deg,#f97316,#a855f7)','linear-gradient(135deg,#ec4899,#8b5cf6)','linear-gradient(135deg,#22d3ee,#7c3aed)'];
+const spectators = ["Alex_US","Carla_BR","James_KE","Yuki_JP","Thabo_ZA","Liam_UK","Sofia_ES","Diego_MX","Fatima_EG","Hans_DE","Pierre_FR","Ivan_RU","Raj_IN","Lola_MX","Chen_CN"];
+const flags = ['🇺🇸','🇧🇷','🇰🇪','🇯🇵','🇿🇦','🇬🇧','🇲🇽','🇨🇳','🇪🇬','🇩🇪','🇫🇷','🇷🇺','🇮🇳'];
+
+/* ══════════════════════════════════════════════════════
+   PRODUCTION GAME LOBBY — 100 LIVE GAMES
+   Server-authoritative · Anti-cheat · Real-time 1v1 PvP
+══════════════════════════════════════════════════════ */
+
+const GAME_SECTIONS = [
+  {
+    id:'viator', label:'🌀 VIATOR PvP SERIES', color:'#06b6d4', dotColor:'#06b6d4',
+    icon:'fa-tornado',
+    games:[
+      {name:'Summerviator',   dur:'20s', level:'FREE', minBet:0.10},
+      {name:'Cocoviator',     dur:'25s', level:'FREE', minBet:0.10},
+      {name:'Multiviator',    dur:'25s', level:'FREE', minBet:0.10},
+      {name:'Jetviator',      dur:'15s', level:'FREE', minBet:0.10},
+      {name:'Technoviator',   dur:'25s', level:'FREE', minBet:0.10},
+      {name:'Toyviator',      dur:'20s', level:'FREE', minBet:0.10},
+      {name:'Pillowviator',   dur:'15s', level:'FREE', minBet:0.10},
+      {name:'Kamaviator',     dur:'20s', level:'FREE', minBet:0.10},
+      {name:'Skyviator',      dur:'15s', level:'FREE', minBet:0.10},
+      {name:'Flyviator',      dur:'15s', level:'FREE', minBet:0.10},
+      {name:'Windviator',     dur:'20s', level:'FREE', minBet:0.10},
+      {name:'Iceviator',      dur:'20s', level:'FREE', minBet:0.10},
+      {name:'Fireviator',     dur:'25s', level:'FREE', minBet:0.10},
+      {name:'Kissviator',     dur:'15s', level:'FREE', minBet:0.10},
+      {name:'Plutoviator',    dur:'25s', level:'FREE', minBet:0.10},
+      {name:'Oceanviator',    dur:'20s', level:'FREE', minBet:0.10},
+      {name:'Rockviator',     dur:'25s', level:'FREE', minBet:0.10},
+      {name:'Zombiviator',    dur:'20s', level:'FREE', minBet:0.10},
+      {name:'Goldviator',     dur:'15s', level:'FREE', minBet:0.10},
+      {name:'Sugarviator',    dur:'15s', level:'FREE', minBet:0.10},
+      {name:'Wiseviator',     dur:'25s', level:'FREE', minBet:0.10},
+      {name:'Planetviator',   dur:'25s', level:'FREE', minBet:0.10},
+      {name:'Sunnyviator',    dur:'20s', level:'FREE', minBet:0.10},
+    ]
+  },
+  {
+    id:'aerovanta', label:'✈️ AEROVANTA SERIES', color:'#10b981', dotColor:'#10b981',
+    icon:'fa-plane-departure',
+    games:[
+      {name:'AeroVanta: Ascend Prime',      dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Stratos Edge',      dur:'25s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Velocity Rift',     dur:'15s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Wind Fracture',     dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Phantom Wing',      dur:'15s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Radar Deceit',      dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Sky Surge',         dur:'25s', level:'FREE', minBet:0.20},
+      {name:'AeroVanta: Overheat Protocol', dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Horizon Twist',     dur:'15s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Turbulence X',      dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Void Pressure',     dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Altitude Collapse', dur:'25s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Mirror Descent',    dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Delayed Thrust',    dur:'25s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Pulse Flight',      dur:'25s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Airlock Duel',      dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Phantom Landing',   dur:'25s', level:'FREE', minBet:0.20},
+      {name:'AeroVanta: Blind Corridor',    dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Gravity Spike',     dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Fuel Leak Syndrome',dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Mirror Sky',        dur:'15s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Moving Safezone',   dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Decoy Runway',      dur:'25s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Dual Control',      dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Microframe Impact', dur:'15s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Compression Storm', dur:'25s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Dusk Threshold',    dur:'20s', level:'VIP',  minBet:0.40},
+      {name:'AeroVanta: Silent Impact',     dur:'20s', level:'VIP',  minBet:0.40},
+    ]
+  },
+  {
+    id:'duel', label:'⚔️ DUEL SERIES', color:'#a78bfa', dotColor:'#a78bfa',
+    icon:'fa-dice',
+    games:[
+      {name:'Duel 1',  dur:'15s', level:'VVIP', minBet:0.15},
+      {name:'Duel 3',  dur:'20s', level:'VVIP', minBet:0.15},
+      {name:'Duel 4',  dur:'20s', level:'VVIP', minBet:0.15},
+      {name:'Duel 7',  dur:'25s', level:'VVIP', minBet:0.15},
+      {name:'Duel 10', dur:'15s', level:'VVIP', minBet:0.15},
+      {name:'Duel 12', dur:'20s', level:'FREE', minBet:0.10},
+      {name:'Duel 14', dur:'15s', level:'VVIP', minBet:0.15},
+      {name:'Duel 17', dur:'25s', level:'FREE', minBet:0.10},
+      {name:'Duel 19', dur:'25s', level:'VVIP', minBet:0.15},
+      {name:'Duel 20', dur:'15s', level:'VVIP', minBet:0.15},
+      {name:'Duel 21', dur:'20s', level:'VVIP', minBet:0.15},
+      {name:'Duel 23', dur:'20s', level:'VVIP', minBet:0.15},
+      {name:'Duel 27', dur:'20s', level:'VVIP', minBet:0.15},
+      {name:'Duel 29', dur:'15s', level:'VVIP', minBet:0.15},
+      {name:'Duel 31', dur:'20s', level:'VVIP', minBet:0.15},
+      {name:'Duel 33', dur:'25s', level:'FREE', minBet:0.10},
+    ]
+  },
+  {
+    id:'shadow', label:'🌑 SHADOW SERIES', color:'#ef4444', dotColor:'#ef4444',
+    icon:'fa-skull',
+    games:[
+      {name:'Shadow 2',  dur:'15s', level:'VVVIP', minBet:5},
+      {name:'Shadow 3',  dur:'20s', level:'FREE',  minBet:0.50},
+      {name:'Shadow 4',  dur:'25s', level:'VVVIP', minBet:5},
+      {name:'Shadow 5',  dur:'25s', level:'VVVIP', minBet:5},
+      {name:'Shadow 6',  dur:'20s', level:'VVVIP', minBet:5},
+      {name:'Shadow 9',  dur:'20s', level:'VVVIP', minBet:5},
+      {name:'Shadow 10', dur:'15s', level:'VVVIP', minBet:5},
+      {name:'Shadow 11', dur:'25s', level:'VVVIP', minBet:5},
+      {name:'Shadow 12', dur:'25s', level:'VVVIP', minBet:5},
+      {name:'Shadow 14', dur:'15s', level:'VVVIP', minBet:5},
+      {name:'Shadow 16', dur:'20s', level:'FREE',  minBet:0.50},
+      {name:'Shadow 17', dur:'20s', level:'VVVIP', minBet:5},
+      {name:'Shadow 18', dur:'15s', level:'VVVIP', minBet:5},
+      {name:'Shadow 19', dur:'20s', level:'VVVIP', minBet:5},
+      {name:'Shadow 21', dur:'25s', level:'VVVIP', minBet:5},
+      {name:'Shadow 22', dur:'20s', level:'VVVIP', minBet:5},
+      {name:'Shadow 23', dur:'25s', level:'VVVIP', minBet:5},
+      {name:'Shadow 24', dur:'20s', level:'FREE',  minBet:0.50},
+    ]
+  },
+  {
+    id:'spin', label:'🎡 SPIN THE WHEEL', color:'#f59e0b', dotColor:'#f59e0b',
+    icon:'fa-circle-notch',
+    games:[
+      {name:'Spin The Wheel I',   dur:'15s', level:'FREE', minBet:0.25},
+      {name:'Spin The Wheel II',  dur:'20s', level:'FREE', minBet:0.25},
+      {name:'Spin The Wheel III', dur:'25s', level:'VIP',  minBet:0.50},
+      {name:'Spin The Wheel IV',  dur:'15s', level:'VIP',  minBet:0.50},
+      {name:'Spin The Wheel V',   dur:'20s', level:'VIP',  minBet:1.00},
+    ]
+  },
+  {
+    id:'pool', label:'🎱 POOL SERIES', color:'#22d3ee', dotColor:'#22d3ee',
+    icon:'fa-circle',
+    games:[
+      {name:'Pool Phantom', dur:'20s', level:'VIP',  minBet:0.50},
+      {name:'Pool Collapse', dur:'25s', level:'VIP', minBet:0.50},
+      {name:'Pool Reverse',  dur:'15s', level:'FREE', minBet:0.20},
+      {name:'Pool Shadow',   dur:'20s', level:'VVIP', minBet:1.00},
+      {name:'Pool Chaos',    dur:'25s', level:'VVIP', minBet:1.00},
+    ]
+  },
+  {
+    id:'draft', label:'📝 DRAFT SERIES', color:'#f97316', dotColor:'#f97316',
+    icon:'fa-scroll',
+    games:[
+      {name:'Draft War',       dur:'25s', level:'VVIP',  minBet:1.00},
+      {name:'Draft Deception', dur:'20s', level:'VVIP',  minBet:1.00},
+      {name:'Draft Collapse',  dur:'15s', level:'FREE',  minBet:0.50},
+      {name:'Draft Mirror',    dur:'20s', level:'VIP',   minBet:0.75},
+      {name:'Draft Void',      dur:'25s', level:'VVVIP', minBet:3.00},
+    ]
+  },
+];
+
+// Flat games array for arena launching
+const games = GAME_SECTIONS.flatMap(s =>
+  s.games.map(g => ({...g, section:s.id, icon:s.icon, color:s.color}))
+);
+
+function lvBadge(l){
+  if(l==='VIP')   return '<span class="g-badge vip">VIP</span>';
+  if(l==='VVIP')  return '<span class="g-badge vvip">VVIP</span>';
+  if(l==='VVVIP') return '<span class="g-badge vvvip">VVVIP</span>';
+  return '<span class="g-badge free">FREE</span>';
+}
+function pBadge(l){
+  if(l==='VIP')   return '<span class="p-badge vip">VIP</span>';
+  if(l==='VVIP')  return '<span class="p-badge vvip">VVIP</span>';
+  if(l==='VVVIP') return '<span class="p-badge vvvip">VVVIP</span>';
+  return '';
+}
+
+/* ── LOBBY RENDER ── */
+function renderLobby(){
+  const el=$('gameLobby');
+  if(!el) return;
+  el.innerHTML='';
+
+  GAME_SECTIONS.forEach(section=>{
+    // Section header
+    const hdr=document.createElement('div');
+    hdr.className='lobby-section-hdr';
+    hdr.style.color=section.color;
+    hdr.innerHTML=`<div class="lsh-dot" style="background:${section.dotColor}"></div>${section.label}<span class="lsh-count">${section.games.length}</span>`;
+    el.appendChild(hdr);
+
+    // Game cards
+    section.games.forEach(g=>{
+      const fullGame={...g, section:section.id, icon:section.icon, color:section.color};
+      const c=document.createElement('div');
+      c.className='g-card';
+      c.dataset.name=g.name;
+      c.innerHTML=`
+        <div class="g-icon" style="background:${section.color}18;color:${section.color}"><i class="fas ${section.icon}"></i></div>
+        <div class="g-info">
+          <div class="g-name">${g.name}</div>
+          <div class="g-meta">
+            ${lvBadge(g.level)}
+            <span class="g-dur">⏱${g.dur}</span>
+            <span class="g-bet">$${g.minBet}</span>
+            <span class="g-searchers"><i class="fas fa-users" style="font-size:.55rem"></i>&nbsp;<span class="sc">${rnd(2,18)}</span></span>
+          </div>
+        </div>`;
+      c.addEventListener('click',()=>launchArena(fullGame));
+      el.appendChild(c);
+    });
+  });
+
+  // Live searcher count ticker
+  setInterval(()=>{ document.querySelectorAll('.sc').forEach(e=>e.textContent=rnd(1,24)); },8000);
+
+  // Auto-scroll
+  let dir=1, paused=false;
+  const doScroll=()=>{
+    if(!paused){
+      const m=el.scrollHeight-el.clientHeight;
+      el.scrollTop+=.48*dir;
+      if(el.scrollTop<=0) dir=1;
+      else if(el.scrollTop>=m) dir=-1;
+    }
+  };
+  setInterval(doScroll,40);
+  el.addEventListener('mouseenter',()=>paused=true);
+  el.addEventListener('mouseleave',()=>setTimeout(()=>paused=false,2500));
+}
+
+/* ── WALLET ── */
+function updateWallet(){
+  const v=Math.floor(wallet).toLocaleString();
+  $('walletFloat').textContent=v;
+  const rw=$('rWallet'); if(rw) rw.textContent=v;
+  const aw=$('arenaW'); if(aw) aw.textContent=Math.floor(wallet);
+}
+
+/* ── STORIES ── */
+const storyPeople=['🎮 NeonG','🔥 CryptoK','⚔️ Slayer','🌟 Legend','💎 Dragon','🏆 KingS','🎯 Ace','👾 Shadow'];
+function renderStories(){
+  const el=$('storiesBar');
+  if(!el) return;
+  let h=`<div class="story-item story-add"><div class="story-ring seen"><div class="story-avatar">＋</div></div><div class="story-name">Add story</div></div>`;
+  storyPeople.forEach((n,i)=>{
+    h+=`<div class="story-item" onclick="alert('Story: ${n}')"><div class="story-ring${i>3?' seen':''}"><div class="story-avatar" style="background:${avColors[i%avColors.length]};color:white;font-size:.95rem">${n.split(' ')[0]}</div></div><div class="story-name">${n.split(' ')[1]}</div></div>`;
+  });
+  el.innerHTML=h;
+}
+
+/* ── FEED ── */
+const usernames=['ThumpMaster','NeonGhost','CryptoKing','Slayer_KE','xX_Legend_Xx','DragonFire','KingSlayer','AceVentura','BlazeIt','ShadowHunter'];
+const countries=['🇺🇸 USA','🇧🇷 Brazil','🇰🇪 Kenya','🇯🇵 Japan','🇿🇦 S.Africa','🇬🇧 UK','🇲🇽 Mexico','🇨🇳 China'];
+const lvls=['VIP','VVIP','VVVIP'];
+const postTexts=[
+  'Just destroyed my opponent in <span class="hashtag">#Aviator</span>! Anyone run it back? 🎮🔥',
+  'Looking for VVIP duel — $10 min. Who\'s stepping up? Drop a 👊',
+  'Check this win streak 🔥 <span class="hashtag">#ThumpsWin</span> <span class="mention">@ThumpMaster</span>',
+  'Live in the arena — come <span class="hashtag">#spectate</span> and send gifts 👀',
+  'New achievement: <strong>100 Wins</strong> 🏆 <span class="hashtag">#GlobalArena</span>',
+  'Challenge me if you can handle the <span class="hashtag">#ShadowDuel</span> 💀',
+  'Big $50 profit day 💰 grind never stops <span class="hashtag">#BetKing</span>',
+  'Gifted my fav streamer ❤️ Community is everything',
+  'Hosting weekend tourney — $500 prize pool 🏅 DM to register',
+  'Anyone beat my high score? Screenshot below 👇',
+];
+const mediaIcons=['fa-image','fa-video','fa-film'];
+const mediaLabels=['Photo','Video Clip','Match Replay'];
+
+function makePost(idx,customText=null,customUser=null){
+  const un=customUser||usernames[idx%usernames.length];
+  const init=un.slice(0,2).toUpperCase();
+  const level=lvls[rnd(0,2)];
+  const country=countries[rnd(0,countries.length-1)];
+  const verified=Math.random()>.6;
+  const isLive=!customUser&&Math.random()>.82;
+  const hasMedia=!customUser&&Math.random()>.55;
+  const time=customUser?'just now':`${rnd(1,59)}m`;
+  const text=customText||postTexts[rnd(0,postTexts.length-1)];
+  const col=avColors[rnd(0,avColors.length-1)];
+  const likes=rnd(10,999),comments=rnd(2,120),reposts=rnd(1,80),views=rnd(200,9999);
+  const mi=rnd(0,2);
+  return `<div class="post">
+    <div class="post-header">
+      <div class="post-av-wrap">
+        <div class="post-av" style="background:${col}">${init}</div>
+        ${isLive?'<div class="post-av-live">LIVE</div>':''}
+      </div>
+      <div class="post-meta">
+        <div class="post-name-row">
+          <span class="post-username">${un}</span>
+          ${verified?'<span class="post-verified"><i class="fas fa-circle-check"></i></span>':''}
+          ${pBadge(level)}
+          <span class="post-country">${country}</span>
+          <span class="post-time">${time}</span>
+          <span style="color:var(--text3);cursor:pointer"><i class="fas fa-ellipsis"></i></span>
+        </div>
+        <div class="post-handle">@${un.toLowerCase().replace(/[^a-z0-9]/g,'')}</div>
+      </div>
+    </div>
+    <div class="post-body">${text}</div>
+    ${hasMedia?`<div class="post-media-wrap"><div class="post-media"><i class="fas ${mediaIcons[mi]}" style="opacity:.22"></i><div class="media-overlay"></div><div class="media-label"><i class="fas ${mediaIcons[mi]}"></i> ${mediaLabels[mi]}</div></div></div>`:''}
+    <div class="post-actions">
+      <button class="act-btn like" onclick="toggleLike(this,${likes})"><i class="fas fa-heart"></i> ${fmtN(likes)}</button>
+      <button class="act-btn comment"><i class="fas fa-comment"></i> ${fmtN(comments)}</button>
+      <div class="act-sep"></div>
+      <button class="act-btn repost"><i class="fas fa-retweet"></i> ${fmtN(reposts)}</button>
+      <button class="act-btn share"><i class="fas fa-share-from-square"></i></button>
+      <div class="act-sep"></div>
+      <button class="act-btn bookmark"><i class="fas fa-bookmark"></i></button>
+      <button class="act-btn" style="margin-left:auto;font-size:.7rem"><i class="fas fa-eye"></i> ${fmtN(views)}</button>
+    </div>
+  </div>`;
+}
+
+window.toggleLike = function(btn,base){
+  btn.classList.toggle('liked');
+  btn.innerHTML=`<i class="fas fa-heart"></i> ${fmtN(btn.classList.contains('liked')?base+1:base)}`;
+};
+
+function loadPosts(init=false){
+  if(view!=='feed') return;
+  const fp=$('feedPosts');
+  if(!fp) return;
+  let h='';
+  for(let i=0;i<(init?10:5);i++) h+=makePost(feedPage++);
+  fp.insertAdjacentHTML('beforeend',h);
+}
+function refreshFeed(){
+  const nb=$('newBanner'); if(nb) nb.style.display='none';
+  const fp=$('feedPosts');
+  if(!fp) return;
+  let h='';
+  for(let i=0;i<12;i++) h+=makePost(feedPage++);
+  fp.insertAdjacentHTML('afterbegin',h);
+}
+
+/* ─────────────────────────────
+   ARENA — full section layout
+───────────────────────────── */
+function launchArena(game){
+  curGame=game; view='arena';
+  stopLive(); clearTimers();
+  giftPool=0; specCnt=rnd(18,40);
+  renderArena();
+  document.querySelectorAll('.g-card').forEach(c=>c.classList.toggle('active-game', c.dataset.name===game.name));
+}
+
+function renderArena(){
+  const g=curGame;
+  centerEl.innerHTML=`<div class="arena-wrap">
+
+    <!-- ① TOPBAR: game title + subscription selector -->
+    <div class="arena-topbar">
+      <div class="arena-game-title">
+        <i class="fas ${g.icon}"></i> ${g.name} Arena
+        <span class="badge-live"><i class="fas fa-circle" style="font-size:.45rem"></i> LIVE</span>
+      </div>
+      <div style="display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;">
+        <select class="a-select" id="badgeSel">
+          <option>VIP</option><option>VVIP</option><option>VVVIP</option><option>Subscriber</option>
+        </select>
+        <select class="a-select" id="subSel">
+          <option value="free">Free</option>
+          <option value="s1">Standard — Ksh 1,450/mo</option>
+          <option value="s2">Premium — Ksh 5,500/mo</option>
+          <option value="s3">Pro — Ksh 10,500/mo</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ② INFO BAR -->
+    <div class="arena-infobar">
+      <span class="ic">${lvBadge(g.level)}</span>
+      <span class="ic"><i class="fas fa-clock" style="color:var(--cyan)"></i> ${g.dur||'25s'} rounds</span>
+      <span class="ic"><i class="fas fa-swords" style="color:var(--pink)"></i> 1v1 Skill Battle</span>
+      <span class="ic"><i class="fas fa-dollar-sign" style="color:var(--green)"></i> Min $${g.minBet}</span>
+      <span class="ic"><i class="fas fa-percent" style="color:var(--gold)"></i> 10% fee</span>
+      <span class="ic" style="margin-left:auto"><i class="fas fa-shield-halved" style="color:var(--green)"></i> Fair Play</span>
+    </div>
+
+    <!-- ③ BET ROW -->
+    <div class="bet-row">
+      <span class="bet-label">Your bet:</span>
+      <input type="number" class="bet-input" id="betAmt" value="${g.minBet}" step="0.01" min="${g.minBet}">
+      <div class="wallet-chip"><i class="fas fa-wallet"></i>&nbsp;$<span id="arenaW">${Math.floor(wallet)}</span></div>
+      <button class="pay-btn" id="payBtn"><i class="fas fa-magnifying-glass"></i> Pay &amp; Search</button>
+    </div>
+
+    <!-- ④ STATUS BOX -->
+    <div class="status-box" id="statusBox">Enter your bet and click <strong>Pay &amp; Search</strong> to find an opponent</div>
+
+    <!-- ⑤ DUEL PANEL (Red vs Blue) -->
+    <div class="duel-panel" id="duelPanel" style="display:none">
+      <div class="player-side red" id="redSide">
+        <div class="p-icon">🧑‍🚀</div>
+        <div class="p-name" id="redName">You (Red)</div>
+        <div class="progress-track"><div class="progress-fill" id="redFill"></div></div>
+        <div class="turn-tag" id="redTurn"></div>
+      </div>
+      <div class="vs-col"><div class="vs-badge">VS</div></div>
+      <div class="player-side blue" id="blueSide">
+        <div class="p-icon">🥷</div>
+        <div class="p-name" id="blueName">Opponent (Blue)</div>
+        <div class="progress-track"><div class="progress-fill" id="blueFill"></div></div>
+        <div class="turn-tag" id="blueTurn"></div>
+      </div>
+    </div>
+
+    <!-- ⑥ COUNTDOWN (shown during active game) -->
+    <div class="countdown-area" id="countdownArea" style="display:none">
+      <div class="countdown-big" id="cdTimer">25</div>
+      <div class="turn-info-txt" id="turnInfoTxt"></div>
+    </div>
+
+    <!-- ⑦ RESULT CARD -->
+    <div id="resultBox"></div>
+
+    <!-- ⑧ SPECTATOR BAR -->
+    <div class="spectator-bar">
+      <span class="spec-info"><i class="fas fa-eye" style="color:var(--cyan)"></i>&nbsp;<span id="specCount">${specCnt}</span> watching</span>
+      <span class="spec-info"><i class="fas fa-gift" style="color:var(--gold)"></i>&nbsp;Gift pool: $<span id="giftPoolDisp">0</span></span>
+      <button class="gift-send-btn" id="giftBtn"><i class="fas fa-gift"></i> Send Gift ($1)</button>
+      <div class="gift-msgs" id="giftMsgs"></div>
+    </div>
+
+    <!-- ⑨ LIVE FROM YOUR NETWORK -->
+    <div class="live-section">
+      <div class="live-section-title"><div class="live-dot"></div> Live from your network</div>
+      <div class="live-scroll" id="liveScroll"></div>
+    </div>
+
+    <!-- ⑩ FAIR PLAY + TICKER -->
+    <div class="fairplay-chip"><i class="fas fa-shield-halved"></i> Fair Play Engine · No Draw Guarantee · 10% Fee Only</div>
+    <div class="ticker-wrap">
+      <div class="ticker-inner">🔥 New PvP tournaments daily — 0% house edge on weekend specials &nbsp;&nbsp;&nbsp; ⚡ Refer friends for +500 THUMP coins &nbsp;&nbsp;&nbsp; 🏆 Season 3 leaderboard resets in 12 days &nbsp;&nbsp;&nbsp; 💎 VVVIP upgrade — unlock $20+ bets and exclusive Shadow games</div>
+    </div>
+
+  </div>`;
+
+  $('payBtn').addEventListener('click', startSearch);
+  $('giftBtn').addEventListener('click', sendGift);
+  updateLiveCards();
+  liveInt = setInterval(updateLiveCards, 15000);
+}
+
+function updateLiveCards(){
+  const el=$('liveScroll');
+  if(!el) return;
+  let h='';
+  for(let i=0;i<14;i++){
+    const p1=spectators[rnd(0,spectators.length-1)],p2=spectators[rnd(0,spectators.length-1)];
+    const f1=flags[rnd(0,flags.length-1)],f2=flags[rnd(0,flags.length-1)];
+    const lv=['VIP','VVIP','VVVIP'][rnd(0,2)];
+    const bet=(Math.random()*19+.5).toFixed(2), sp=rnd(3,72);
+    h+=`<div class="live-player-card" onclick="alert('Spectating: ${p1} vs ${p2}')">
+      <div class="live-tag"><i class="fas fa-circle" style="font-size:.42rem"></i> LIVE</div>
+      <div class="lp-players">${f1} ${p1} vs ${f2} ${p2}</div>
+      <div class="lp-meta">${lv} · <i class="fas fa-eye"></i> ${sp}</div>
+      <div class="lp-bet">$${bet}</div>
+    </div>`;
+  }
+  el.innerHTML=h;
+}
+
+function sendGift(){
+  if(wallet<1){alert('Insufficient balance');return;}
+  wallet-=1; giftPool+=1; specCnt+=rnd(0,2); updateWallet();
+  const gp=$('giftPoolDisp'); if(gp) gp.textContent=giftPool;
+  const sc=$('specCount'); if(sc) sc.textContent=specCnt;
+  const gm=$('giftMsgs');
+  if(gm) gm.innerHTML=`🎁 ${spectators[rnd(0,spectators.length-1)]} sent a gift! ${gm.innerHTML.slice(0,90)}`;
+}
+
+function startSearch(){
+  const betVal=parseFloat($('betAmt')?.value);
+  const minBet=curGame.minBet;
+  if(isNaN(betVal)||betVal<minBet){alert(`Minimum bet: $${minBet}`);return;}
+  if(wallet<betVal){alert('Insufficient balance');return;}
+
+  wallet-=betVal; updateWallet();
+  $('payBtn').disabled=true;
+  $('duelPanel').style.display='none';
+  $('countdownArea').style.display='none';
+  $('resultBox').innerHTML='';
+
+  let t=12;
+  const sb=$('statusBox');
+  sb.innerHTML=`<i class="fas fa-spinner fa-spin" style="color:var(--purple2)"></i>&nbsp; Searching for opponent… (${t}s)`;
+
+  sTimer=setInterval(()=>{
+    t--;
+    sb.innerHTML=`<i class="fas fa-spinner fa-spin" style="color:var(--purple2)"></i>&nbsp; Searching for opponent… (${t}s)`;
+    if(t<=0){
+      clearInterval(sTimer); sTimer=null;
+      wallet+=betVal; updateWallet();
+      sb.innerHTML='<i class="fas fa-times-circle" style="color:var(--red)"></i> No opponent found. Bet refunded.';
+      $('payBtn').disabled=false;
+    }
+  },1000);
+
+  setTimeout(()=>{
+    if(!sTimer) return;
+    clearInterval(sTimer); sTimer=null;
+    const oppBet=(betVal*(0.85+Math.random()*.5)).toFixed(2);
+    const oppName=spectators[rnd(0,spectators.length-1)]+'_'+['US','KE','BR','ZA','NG','IN'][rnd(0,5)];
+    sb.innerHTML=`<i class="fas fa-check-circle" style="color:var(--green)"></i>&nbsp; Opponent found: <strong>${oppName}</strong> (bet $${oppBet}) — pairing…`;
+    $('blueName').textContent=`${oppName} (Blue)`;
+    $('duelPanel').style.display='grid';
+    setTimeout(()=>runGame(betVal, oppName, parseFloat(oppBet)), 1600);
+  }, rnd(2500,5000));
+}
+
+function runGame(pBet, oppName, oBet){
+  const sb=$('statusBox');
+  sb.innerHTML='<i class="fas fa-gamepad" style="color:var(--purple2)"></i>&nbsp; Match started!';
+  $('countdownArea').style.display='block';
+
+  const dur=25;
+  let t=dur, rScore=0, bScore=0;
+  let cur=Math.random()<.5?'red':'blue';
+
+  const setTurn=()=>{
+    $('redTurn').textContent=cur==='red'?'Your turn':'';
+    $('blueTurn').textContent=cur==='blue'?"Opponent's turn":'';
+    $('redSide').classList.toggle('active',cur==='red');
+    $('blueSide').classList.toggle('active',cur==='blue');
+    $('turnInfoTxt').textContent=cur==='red'?'🟥 Your turn — score as many as you can!':'🟦 Opponent\'s turn…';
+  };
+  setTurn();
+
+  gTimer=setInterval(()=>{
+    t--;
+    const cdEl=$('cdTimer'); if(cdEl) cdEl.textContent=t;
+    if(t===16||t===8){ cur=cur==='red'?'blue':'red'; setTurn(); }
+    if(cur==='red') rScore+=rnd(2,11); else bScore+=rnd(2,11);
+    const rf=$('redFill'); if(rf) rf.style.width=Math.min(100,rScore%120)+'%';
+    const bf=$('blueFill'); if(bf) bf.style.width=Math.min(100,bScore%120)+'%';
+
+    if(t<=0){
+      clearInterval(gTimer); gTimer=null;
+      const target=rnd(55,90);
+      const rD=Math.abs(rScore-target), bD=Math.abs(bScore-target);
+      const win = rD<bD?'red': bD<rD?'blue': (Math.random()<.5?'red':'blue');
+      const pot=pBet+oBet, fee=pot*.1, payout=pot-fee;
+      const gShare=giftPool*.5;
+
+      let rb='';
+      if(win==='red'){
+        wallet+=payout+gShare; updateWallet();
+        rb=`<div class="result-card"><h3>🏆 You Won!</h3><p>Pot <strong>$${pot.toFixed(2)}</strong> · Fee $${fee.toFixed(2)} · <strong style="color:var(--green)">Payout $${payout.toFixed(2)}</strong>${gShare>0?' + Gift share $'+gShare.toFixed(2):''}<br>Target: ${target} · Your score: ${rScore} · Opponent: ${bScore}</p></div>`;
+      } else {
+        rb=`<div class="result-card loss"><h3>😢 You Lost</h3><p>Pot $${pot.toFixed(2)} · Target: ${target} · Your score: ${rScore} · Opponent: ${bScore}</p></div>`;
+      }
+      giftPool=0;
+      const gp=$('giftPoolDisp'); if(gp) gp.textContent=0;
+      $('resultBox').innerHTML=rb+`<button class="pay-btn pulsing" style="margin-top:.65rem" onclick="reLaunch()"><i class="fas fa-rotate-right"></i> Rematch</button>`;
+      $('countdownArea').style.display='none';
+      sb.innerHTML='<i class="fas fa-flag-checkered" style="color:var(--gold)"></i>&nbsp; Match finished — click <strong>Rematch</strong> to play again';
+      $('payBtn').disabled=false;
+    }
+  },1000);
+}
+
+window.reLaunch = ()=>{ if(curGame) launchArena(curGame); };
+
+/* ── PROFILE ── */
+function renderProfile(){
+  view='profile'; stopLive(); clearTimers();
+  centerEl.innerHTML=`<div class="profile-wrap">
+    <div class="profile-card">
+      <div class="profile-banner-img"><button class="edit-banner-btn"><i class="fas fa-camera"></i> Edit</button></div>
+      <div style="padding:0 1.1rem">
+        <div class="profile-av-wrap"><div class="profile-av-big">TM</div><div class="profile-online-dot"></div></div>
+      </div>
+      <div class="profile-body">
+        <div class="profile-name">ThumpMaster <span style="color:var(--cyan);font-size:.9rem"><i class="fas fa-circle-check"></i></span></div>
+        <div class="profile-handle">@thumpmaster · Joined Jan 2025</div>
+        <div class="profile-badges">${pBadge('VVIP')} <span class="g-badge vip">🌍 Kenya</span> <span class="g-badge" style="background:rgba(245,158,11,.1);color:var(--gold);border:1px solid rgba(245,158,11,.3)">⭐ Pro</span></div>
+        <p style="font-size:.8rem;color:var(--text2);margin:6px 0">Arena champion 🏆 · 71% win rate · Streaming daily 8PM EAT 🇰🇪</p>
+        <div class="profile-actions">
+          <button class="profile-act primary"><i class="fas fa-user-plus"></i> Follow</button>
+          <button class="profile-act"><i class="fas fa-envelope"></i> Message</button>
+          <button class="profile-act"><i class="fas fa-swords"></i> Challenge</button>
+          <button class="profile-act"><i class="fas fa-circle-play"></i> Go Live</button>
+          <button class="profile-act"><i class="fas fa-gift"></i> Gift</button>
+        </div>
+        <div style="display:flex;gap:1.3rem;font-size:.78rem;color:var(--text2);margin:6px 0"><span><strong style="color:var(--text)">348</strong> Following</span><span><strong style="color:var(--text)">12.4k</strong> Followers</span></div>
+        <div class="stats-grid">
+          <div class="stat-cell"><div class="stat-val">1.2k</div><div class="stat-lbl">Matches</div></div>
+          <div class="stat-cell"><div class="stat-val">876</div><div class="stat-lbl">Wins</div></div>
+          <div class="stat-cell"><div class="stat-val" style="color:var(--cyan)">71%</div><div class="stat-lbl">Win Rate</div></div>
+          <div class="stat-cell"><div class="stat-val" style="color:var(--gold)">$4.2k</div><div class="stat-lbl">Earned</div></div>
+        </div>
+        <div class="profile-tabs">
+          <div class="p-tab active" onclick="swTab(this,'tPosts')">Posts</div>
+          <div class="p-tab" onclick="swTab(this,'tHistory')">Match History</div>
+          <div class="p-tab" onclick="swTab(this,'tBadges')">Badges</div>
+        </div>
+        <div class="p-tab-content active" id="tPosts"><p style="color:var(--text2);font-size:.8rem">Latest posts by ThumpMaster appear here.</p></div>
+        <div class="p-tab-content" id="tHistory">
+          <table class="mh-table">
+            <thead><tr><th>Game</th><th>Opponent</th><th>Bet</th><th>Result</th><th>Date</th></tr></thead>
+            <tbody>
+              <tr><td>Aviator 12</td><td>Slayer_KE</td><td>$5</td><td class="w-badge">WIN</td><td>Today</td></tr>
+              <tr><td>Duel 8</td><td>NeonGhost</td><td>$2</td><td class="l-badge">LOSS</td><td>Today</td></tr>
+              <tr><td>Shadow 3</td><td>CryptoKing</td><td>$10</td><td class="w-badge">WIN</td><td>Yesterday</td></tr>
+              <tr><td>Aviator 7</td><td>DragonFire</td><td>$1</td><td class="w-badge">WIN</td><td>Yesterday</td></tr>
+              <tr><td>Duel 22</td><td>KingSlayer</td><td>$3</td><td class="l-badge">LOSS</td><td>2d ago</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="p-tab-content" id="tBadges">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:.45rem">
+            ${['🏆 100 Wins','🔥 Win Streak ×10','💎 VVIP Member','⚡ Speed King','🎁 Top Gifter','🌍 Global Player','🗡️ Shadow Master','📡 Streamer'].map(b=>`<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r-md);padding:.5rem .85rem;font-size:.76rem">${b}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+window.swTab = function(btn,id){
+  document.querySelectorAll('.p-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.p-tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  const el=document.getElementById(id); if(el) el.classList.add('active');
+};
+
+/* ── GAMES HUB ── */
+function renderHub(){
+  view='hub'; stopLive(); clearTimers();
+  const g=games[featIdx % games.length];
+  centerEl.innerHTML=`<div class="games-hub-wrap">
+    <div>
+      <div class="featured-band">
+        <h2><i class="fas ${g.icon}"></i> ${g.name}</h2>
+        <p>${lvBadge(g.level)} · Min $${g.minBet} · ${g.dur||'25s'} rounds</p>
+        <div class="hub-controls">
+          <div class="hub-arrow" id="prevG"><i class="fas fa-chevron-left"></i></div>
+          <button class="hub-play-btn" id="hubPlay">⚡ Play Now</button>
+          <div class="hub-arrow" id="nextG"><i class="fas fa-chevron-right"></i></div>
+        </div>
+      </div>
+      <div style="padding:.75rem 1rem .3rem;background:var(--bg2);border-bottom:1px solid var(--border);">
+        <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;color:var(--text2);display:flex;align-items:center;gap:5px;letter-spacing:.4px"><div class="live-dot"></div>LIVE MATCHES FROM YOUR NETWORK</div>
+      </div>
+      <div class="hub-grid" id="hubGrid"></div>
+    </div>
+  </div>`;
+
+  const hg=$('hubGrid');
+  for(let i=0;i<12;i++){
+    const rg=games[rnd(0,games.length-1)];
+    const p=spectators[rnd(0,spectators.length-1)];
+    const c=document.createElement('div');
+    c.className='hub-game-card';
+    c.innerHTML=`<div class="hg-icon"><i class="fas ${rg.icon}" style="color:${rg.color}"></i></div><div class="hg-name">${rg.name}</div><div style="display:flex;justify-content:center;gap:3px;margin:3px 0">${lvBadge(rg.level)}</div><div class="hg-bet">$${rg.minBet} min</div><div style="margin-top:4px"><span class="live-tag"><i class="fas fa-circle" style="font-size:.4rem"></i> LIVE</span></div><div style="font-size:.66rem;color:var(--text3);margin-top:3px">${p} playing</div>`;
+    c.addEventListener('click',()=>launchArena(rg));
+    hg.appendChild(c);
+  }
+  $('prevG').addEventListener('click',()=>{ featIdx=(featIdx-1+games.length)%games.length; renderHub(); });
+  $('nextG').addEventListener('click',()=>{ featIdx=(featIdx+1)%games.length; renderHub(); });
+  $('hubPlay').addEventListener('click',()=>launchArena(games[featIdx%games.length]));
+}
+
+function restoreFeed(){
+  view='feed'; stopLive(); clearTimers(); curGame=null; feedPage=0;
+  document.querySelectorAll('.g-card').forEach(c=>c.classList.remove('active-game'));
+  centerEl.innerHTML=`
+    <div class="stories-bar" id="storiesBar"></div>
+    <div class="new-banner" id="newBanner">↑ New posts — click to refresh</div>
+    <div class="compose-box">
+      <div class="compose-av">TM</div>
+      <div class="compose-right">
+        <button class="compose-trigger" id="composeTrigger">What's happening in the arena?</button>
+        <div class="compose-actions">
+          <span class="compose-act"><i class="fas fa-image"></i> Photo</span>
+          <span class="compose-act"><i class="fas fa-video"></i> Video</span>
+          <span class="compose-act"><i class="fas fa-circle-play" style="color:var(--red)"></i> Go Live</span>
+          <span class="compose-act"><i class="fas fa-gamepad"></i> Challenge</span>
+        </div>
+      </div>
+    </div>
+    <div id="feedPosts"></div>`;
+  renderStories();
+  $('newBanner').addEventListener('click', refreshFeed);
+  $('composeTrigger').addEventListener('click', openCreate);
+  loadPosts(true);
+  setInterval(()=>{ if(view==='feed'){ const nb=$('newBanner'); if(nb) nb.style.display='block'; } }, 45000);
+}
+
+/* ── HELPERS ── */
+function stopLive(){ if(liveInt){clearInterval(liveInt);liveInt=null;} }
+function clearTimers(){
+  if(sTimer){clearInterval(sTimer);sTimer=null;}
+  if(gTimer){clearInterval(gTimer);gTimer=null;}
+}
+
+/* ── CREATE OVERLAY ── */
+function openCreate(){ $('createOverlay').classList.add('open'); $('postText').focus(); }
+function closeCreate(){ $('createOverlay').classList.remove('open'); $('postText').value=''; updateCharCount(); }
+$('closeCreate').addEventListener('click', closeCreate);
+$('createOverlay').addEventListener('click', e=>{ if(e.target===$('createOverlay')) closeCreate(); });
+$('postText').addEventListener('input', updateCharCount);
+function updateCharCount(){
+  const l=$('postText').value.length;
+  const cc=$('charCount');
+  cc.textContent=`${l}/280`;
+  cc.className='char-counter'+(l>280?' over':l>250?' warn':'');
+  $('submitPost').disabled=l===0;
+}
+$('submitPost').addEventListener('click',()=>{
+  const text=$('postText').value.trim();
+  if(!text) return;
+  const fp=$('feedPosts');
+  if(fp) fp.insertAdjacentHTML('afterbegin',makePost(0,text,'ThumpMaster'));
+  closeCreate();
+});
+
+/* ── NAV ── */
+function setNav(id){
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('cur'));
+  const el=$(id); if(el) el.classList.add('cur');
+}
+$('navHome').addEventListener('click',e=>{e.preventDefault();setNav('navHome');restoreFeed();});
+$('navArena').addEventListener('click',e=>{e.preventDefault();setNav('navArena');renderHub();});
+$('navCreate').addEventListener('click',e=>{e.preventDefault();openCreate();});
+$('navProfile').addEventListener('click',e=>{e.preventDefault();setNav('navProfile');renderProfile();});
+$('navNotif').addEventListener('click',e=>{e.preventDefault();alert('🔔 3 notifications:\n• ThumpGod started streaming\n• Your clip got 412 likes\n• New challenge from Slayer_KE');});
+$('mNavHome')?.addEventListener('click',e=>{e.preventDefault();restoreFeed();});
+$('mNavArena')?.addEventListener('click',e=>{e.preventDefault();renderHub();});
+$('mNavCreate')?.addEventListener('click',e=>{e.preventDefault();openCreate();});
+$('mNavNotif')?.addEventListener('click',e=>{e.preventDefault();alert('🔔 Notifications');});
+$('mNavProfile')?.addEventListener('click',e=>{e.preventDefault();renderProfile();});
+
+/* ── THEME ── */
+$('themeBtn').addEventListener('click',()=>{
+  document.body.classList.toggle('light');
+  const l=document.body.classList.contains('light');
+  $('themeBtn').innerHTML=`<i class="fas fa-${l?'moon':'sun'}"></i>`;
+  localStorage.setItem('ta_theme',l?'light':'dark');
+});
+if(localStorage.getItem('ta_theme')==='light'){ document.body.classList.add('light'); $('themeBtn').innerHTML='<i class="fas fa-moon"></i>'; }
+
+/* ── INFINITE SCROLL ── */
+window.addEventListener('scroll',()=>{
+  if(view==='feed'&&window.scrollY+window.innerHeight>document.body.scrollHeight-350) loadPosts();
+});
+
+/* ── INIT: open with arena view as seen in screenshot ── */
+renderLobby();
+/* pick Shadow 25 Arena (VVVIP) as default — matches screenshot */
+const shadowGame = games.find(g=>g.name==='Shadow 25') || games.find(g=>g.section==='shadow') || games[0];
+launchArena(shadowGame);
+updateWallet();
+
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
